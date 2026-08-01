@@ -1,0 +1,4004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pustakalu – Free Books & Comics</title>
+    <meta name="description" content="Read books and comics for free. Uploaded PDFs render exactly as uploaded." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Georgia:wght@400;700&display=swap" rel="stylesheet" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a2a;
+            --bg-card-hover: #22223a;
+            --bg-input: #1e1e30;
+            --gold: #d4a853;
+            --gold-light: #f0d080;
+            --gold-glow: rgba(212, 168, 83, 0.25);
+            --text-primary: #f0ece4;
+            --text-secondary: #b5b0a8;
+            --text-muted: #6a6a7a;
+            --border-subtle: #2a2a3e;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+            --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --sidebar-width: 260px;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        ::selection {
+            background: var(--gold);
+            color: #0a0a0f;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            border: none;
+            background: var(--gold);
+            color: #0a0a0f;
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+        .btn:hover {
+            background: var(--gold-light);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--gold-glow);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+        }
+        .btn-outline:hover {
+            background: var(--gold);
+            color: #0a0a0f;
+            transform: translateY(-2px);
+        }
+        .btn-sm {
+            padding: 8px 18px;
+            font-size: 0.8rem;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+            box-shadow: 0 8px 30px rgba(231, 76, 60, 0.3);
+        }
+        .btn-success {
+            background: #2ecc71;
+            color: #0a0a0f;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+            box-shadow: 0 8px 30px rgba(46, 204, 113, 0.3);
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+            font-family: 'Georgia', serif;
+        }
+        .section-title span {
+            color: var(--gold);
+        }
+        .section-sub {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        /* ─── HEADER ─── */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 12px 0;
+            background: rgba(10, 10, 15, 0.88);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(212, 168, 83, 0.10);
+            transition: all var(--transition);
+        }
+        header.scrolled {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Georgia', serif;
+            color: var(--text-primary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .logo .gold {
+            color: var(--gold);
+        }
+        .logo-icon {
+            font-size: 1.6rem;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-primary);
+            background: rgba(212, 168, 83, 0.08);
+        }
+        .nav-links a.active {
+            color: var(--gold);
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background: var(--text-primary);
+            border-radius: 4px;
+            transition: all var(--transition);
+        }
+        .menu-toggle.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px 4px 8px;
+            border-radius: 50px;
+            background: rgba(212, 168, 83, 0.08);
+            border: 1px solid rgba(212, 168, 83, 0.1);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            position: relative;
+        }
+        .user-badge:hover {
+            background: rgba(212, 168, 83, 0.15);
+            border-color: var(--gold);
+        }
+        .user-badge .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0a0a0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+        .user-badge .uname {
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid rgba(212, 168, 83, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 8px 0;
+            min-width: 160px;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+        .user-dropdown.active {
+            display: block;
+        }
+        .user-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 8px 18px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+        }
+        .user-dropdown button:hover {
+            background: rgba(212, 168, 83, 0.06);
+            color: var(--text-primary);
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            padding: 130px 0 70px;
+            background: radial-gradient(ellipse at 30% 20%, rgba(212, 168, 83, 0.06), transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(212, 168, 83, 0.04), transparent 50%),
+                var(--bg-primary);
+            border-bottom: 1px solid rgba(212, 168, 83, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-content h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+            font-family: 'Georgia', serif;
+            margin-bottom: 16px;
+        }
+        .hero-content h1 .highlight {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-content p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin-bottom: 28px;
+        }
+        .hero-btns {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 36px;
+            margin-top: 40px;
+            padding-top: 28px;
+            border-top: 1px solid rgba(212, 168, 83, 0.08);
+        }
+        .hero-stats div {
+            text-align: center;
+        }
+        .hero-stats .num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            display: block;
+            font-family: 'Georgia', serif;
+        }
+        .hero-stats .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-book-stack {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .hero-book-stack .book-cover {
+            aspect-ratio: 2/3;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(212, 168, 83, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .hero-book-stack .book-cover:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: 0 16px 50px rgba(212, 168, 83, 0.15);
+        }
+        .hero-book-stack .book-cover .cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-radius: var(--radius-sm);
+        }
+        .hero-book-stack .book-cover .cover-emoji {
+            font-size: 2.6rem;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+        }
+        .hero-book-stack .book-cover .title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+        }
+        .hero-book-stack .book-cover .author {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+        }
+        .hero-book-stack .book-cover .badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.5rem;
+            background: var(--gold);
+            color: #0a0a0f;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .hero-book-stack .book-cover .lang-tag {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            font-size: 0.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--text-secondary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        /* ─── PUBLIC PAGES ─── */
+        .section {
+            padding: 60px 0;
+        }
+        .section-alt {
+            background: var(--bg-secondary);
+        }
+        .grid-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all var(--transition);
+            border: 1px solid rgba(212, 168, 83, 0.04);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(212, 168, 83, 0.2);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+            background: var(--bg-card-hover);
+        }
+        .card-cover {
+            aspect-ratio: 2/3;
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            padding: 16px;
+            position: relative;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.04);
+            overflow: hidden;
+        }
+        .card-cover .cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .card-cover .cover-emoji {
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+        .card-cover .type-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.55rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(212, 168, 83, 0.12);
+            color: var(--gold);
+            backdrop-filter: blur(4px);
+            z-index: 2;
+        }
+        .card-cover .lang-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--text-secondary);
+            z-index: 2;
+        }
+        .card-body {
+            padding: 16px 18px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-body h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            font-family: 'Georgia', serif;
+            line-height: 1.3;
+        }
+        .card-body .author {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .card-body .meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: auto;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .card-body .meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ─── PDF READER ─── */
+        .reading-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2000;
+            background: var(--bg-primary);
+            overflow-y: auto;
+            padding: 80px 24px 60px;
+        }
+        .reading-view.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .reading-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .reading-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.08);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            z-index: 10;
+            padding-top: 12px;
+        }
+        .reading-header .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+        .reading-header .back-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+        .reading-header .book-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Georgia', serif;
+        }
+        .reading-header .book-title small {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .reading-header .share-btn {
+            background: none;
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            color: var(--gold);
+            padding: 6px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 0.8rem;
+            font-family: inherit;
+        }
+        .reading-header .share-btn:hover {
+            background: var(--gold);
+            color: #0a0a0f;
+        }
+        .reading-header .page-info {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .pdf-viewer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 0;
+        }
+        .pdf-page-container {
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+            position: relative;
+            min-height: 200px;
+        }
+        .pdf-page-container canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 4px;
+        }
+        .pdf-page-container .page-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .pdf-page-container .page-loader .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--bg-card);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pdf-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 16px 0;
+            flex-wrap: wrap;
+            position: sticky;
+            bottom: 0;
+            background: var(--bg-primary);
+            border-top: 1px solid rgba(212, 168, 83, 0.06);
+            margin-top: 8px;
+        }
+        .pdf-controls button {
+            background: rgba(212, 168, 83, 0.06);
+            border: 1px solid rgba(212, 168, 83, 0.1);
+            color: var(--text-secondary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+        .pdf-controls button:hover:not(:disabled) {
+            background: rgba(212, 168, 83, 0.15);
+            color: var(--text-primary);
+            border-color: var(--gold);
+        }
+        .pdf-controls button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .pdf-controls .page-indicator {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pdf-controls .page-indicator input {
+            width: 60px;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            text-align: center;
+            font-size: 0.85rem;
+            font-family: inherit;
+        }
+        .pdf-controls .page-indicator input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+        .pdf-controls .zoom-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .pdf-controls .zoom-controls button {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+        .pdf-controls .zoom-controls span {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            min-width: 44px;
+            text-align: center;
+        }
+        .pdf-progress {
+            width: 100%;
+            height: 3px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+        .pdf-progress .progress-bar {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* ─── CONTACT ─── */
+        .contact-page {
+            padding: 140px 0 80px;
+            text-align: center;
+        }
+        .contact-page h1 {
+            font-size: 2.8rem;
+            font-family: 'Georgia', serif;
+            margin-bottom: 16px;
+        }
+        .contact-page p {
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 32px;
+            font-size: 1.1rem;
+        }
+        .contact-page .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .contact-page .contact-info div {
+            background: var(--bg-card);
+            padding: 24px 32px;
+            border-radius: var(--radius);
+            border: 1px solid rgba(212, 168, 83, 0.06);
+            min-width: 160px;
+        }
+        .contact-page .contact-info .label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .contact-page .contact-info .value {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            padding: 32px 0 20px;
+            border-top: 1px solid rgba(212, 168, 83, 0.04);
+            background: var(--bg-secondary);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        footer .brand {
+            font-family: 'Georgia', serif;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        footer .brand .gold {
+            color: var(--gold);
+        }
+        footer .links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0 14px;
+        }
+        footer .links button {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            transition: color var(--transition);
+        }
+        footer .links button:hover {
+            color: var(--gold);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            border: 1px solid rgba(212, 168, 83, 0.12);
+            padding: 12px 28px;
+            border-radius: 50px;
+            color: var(--text-primary);
+            box-shadow: var(--shadow);
+            z-index: 9999;
+            transition: all 0.4s ease;
+            opacity: 0;
+            pointer-events: none;
+            font-size: 0.9rem;
+            backdrop-filter: blur(12px);
+            max-width: 90vw;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease both;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 992px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 36px;
+                text-align: center;
+            }
+            .hero-content p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-btns {
+                justify-content: center;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+            .hero-book-stack {
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            .section-title {
+                font-size: 1.8rem;
+            }
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(10, 10, 15, 0.98);
+                backdrop-filter: blur(18px);
+                padding: 16px 20px;
+                border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+                gap: 2px;
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .nav-links a {
+                padding: 10px 14px;
+                width: 100%;
+                border-radius: var(--radius-sm);
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 14px;
+            }
+            .reading-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .reading-header .book-title {
+                font-size: 1.1rem;
+            }
+            .hero-stats {
+                gap: 18px;
+                flex-wrap: wrap;
+            }
+            .hero-book-stack {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .nav-right {
+                gap: 6px;
+            }
+            .contact-page .contact-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            .pdf-controls {
+                gap: 10px;
+                padding: 12px 0;
+            }
+            .pdf-controls .page-indicator input {
+                width: 48px;
+                padding: 4px 6px;
+            }
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 14px;
+            }
+            .hero {
+                padding: 110px 0 40px;
+            }
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .card-body {
+                padding: 10px 12px 12px;
+            }
+            .card-body h3 {
+                font-size: 0.8rem;
+            }
+            .card-cover {
+                font-size: 2.4rem;
+            }
+            .section-title {
+                font-size: 1.3rem;
+            }
+            .logo {
+                font-size: 1rem;
+            }
+            .logo-icon {
+                font-size: 1.3rem;
+            }
+            .user-badge .uname {
+                max-width: 50px;
+            }
+            .reading-view {
+                padding: 70px 12px 50px;
+            }
+        }
+
+        /* ─── ADMIN PANEL ─── */
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 3000;
+            background: var(--bg-primary);
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            transition: background 0.3s;
+        }
+        .admin-overlay.active {
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--bg-card);
+            border-right: 1px solid rgba(212, 168, 83, 0.06);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 10;
+        }
+        .admin-sidebar .sidebar-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .admin-sidebar .sidebar-header .logo-text {
+            font-family: 'Georgia', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .admin-sidebar .sidebar-header .close-sidebar {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none;
+        }
+        .admin-sidebar .sidebar-nav {
+            flex: 1;
+            padding: 12px 0;
+            overflow-y: auto;
+        }
+        .admin-sidebar .sidebar-nav .nav-section {
+            margin-bottom: 8px;
+        }
+        .admin-sidebar .sidebar-nav .nav-section .section-title {
+            padding: 8px 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .admin-sidebar .sidebar-nav .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all var(--transition);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-left: 3px solid transparent;
+            text-decoration: none;
+            background: none;
+            border-right: none;
+            border-top: none;
+            border-bottom: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+        .admin-sidebar .sidebar-nav .nav-item:hover {
+            background: rgba(212, 168, 83, 0.06);
+            color: var(--text-primary);
+        }
+        .admin-sidebar .sidebar-nav .nav-item.active {
+            background: rgba(212, 168, 83, 0.08);
+            color: var(--gold);
+            border-left-color: var(--gold);
+        }
+        .admin-sidebar .sidebar-nav .nav-item .icon {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+        .admin-sidebar .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(212, 168, 83, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .admin-sidebar .sidebar-footer .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+        }
+        .admin-sidebar .sidebar-footer .user-info .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0a0a0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .admin-sidebar .sidebar-footer .user-info .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .admin-sidebar .sidebar-footer .user-info .role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .admin-sidebar .sidebar-footer .logout-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 6px 0;
+            text-align: left;
+            font-family: inherit;
+            transition: color var(--transition);
+        }
+        .admin-sidebar .sidebar-footer .logout-btn:hover {
+            color: #ff6b6b;
+        }
+
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-secondary);
+        }
+        .admin-main .admin-topbar {
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 64px;
+        }
+        .admin-main .admin-topbar .page-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Georgia', serif;
+        }
+        .admin-main .admin-topbar .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-main .admin-topbar .topbar-actions .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all var(--transition);
+        }
+        .admin-main .admin-topbar .topbar-actions .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+        .admin-main .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            padding: 18px 20px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(212, 168, 83, 0.04);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(212, 168, 83, 0.1);
+        }
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Georgia', serif;
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .admin-table-wrap {
+            overflow-x: auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(212, 168, 83, 0.04);
+            padding: 0;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: middle;
+        }
+        .admin-table .status-badge {
+            font-size: 0.7rem;
+            padding: 2px 12px;
+            border-radius: 20px;
+            background: rgba(212, 168, 83, 0.1);
+            color: var(--gold);
+            display: inline-block;
+        }
+        .admin-table .status-badge.published {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+        }
+        .admin-table .status-badge.draft {
+            background: rgba(241, 196, 15, 0.15);
+            color: #f1c40f;
+        }
+        .admin-table .actions-cell button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            transition: all var(--transition);
+            font-size: 0.8rem;
+        }
+        .admin-table .actions-cell button:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .admin-table .actions-cell button.danger:hover {
+            color: #ff6b6b;
+            background: rgba(255, 0, 0, 0.08);
+        }
+
+        .admin-form {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .admin-form .form-group {
+            margin-bottom: 18px;
+        }
+        .admin-form .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .admin-form .form-group input,
+        .admin-form .form-group select,
+        .admin-form .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border var(--transition);
+            font-family: inherit;
+        }
+        .admin-form .form-group input:focus,
+        .admin-form .form-group select:focus,
+        .admin-form .form-group textarea:focus {
+            border-color: var(--gold);
+        }
+        .admin-form .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .admin-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .admin-form .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(212, 168, 83, 0.06);
+        }
+
+        .wizard-steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(212, 168, 83, 0.06);
+            padding-bottom: 16px;
+        }
+        .wizard-steps .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .wizard-steps .step.active {
+            background: var(--gold);
+            color: #0a0a0f;
+        }
+        .wizard-steps .step.completed {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+        }
+        .wizard-steps .step .num {
+            font-weight: 700;
+        }
+
+        .cover-upload-area {
+            border: 2px dashed rgba(212, 168, 83, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cover-upload-area:hover {
+            border-color: var(--gold);
+            background: rgba(212, 168, 83, 0.04);
+        }
+        .cover-upload-area .cover-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+        }
+        .cover-upload-area .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .cover-upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .cover-upload-area .remove-cover {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(231, 76, 60, 0.8);
+            border: none;
+            color: #fff;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            z-index: 5;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .cover-upload-area .remove-cover.show {
+            display: flex;
+        }
+
+        .pdf-upload-area {
+            border: 2px dashed rgba(212, 168, 83, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .pdf-upload-area:hover {
+            border-color: var(--gold);
+            background: rgba(212, 168, 83, 0.04);
+        }
+        .pdf-upload-area .pdf-info {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .pdf-upload-area .pdf-info strong {
+            color: var(--text-primary);
+        }
+        .pdf-upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .pdf-upload-area .remove-pdf {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(231, 76, 60, 0.8);
+            border: none;
+            color: #fff;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            z-index: 5;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .pdf-upload-area .remove-pdf.show {
+            display: flex;
+        }
+
+        .admin-login-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 4000;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-login-overlay.active {
+            display: flex;
+        }
+        .admin-login-modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 40px;
+            max-width: 420px;
+            width: 90%;
+            border: 1px solid rgba(212, 168, 83, 0.1);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.3s ease;
+        }
+        .admin-login-modal h3 {
+            font-size: 1.5rem;
+            font-family: 'Georgia', serif;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+        .admin-login-modal p {
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .admin-login-modal .input-group {
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .admin-login-modal .input-group input {
+            width: 100%;
+            padding: 12px 18px;
+            padding-right: 48px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: border var(--transition);
+        }
+        .admin-login-modal .input-group input:focus {
+            border-color: var(--gold);
+        }
+        .admin-login-modal .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .admin-login-modal .error {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 14px;
+            display: none;
+        }
+        .admin-login-modal .error.show {
+            display: block;
+        }
+        .admin-login-modal .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .admin-login-modal .modal-actions .btn {
+            flex: 1;
+            text-align: center;
+        }
+        .admin-login-modal .modal-actions .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .admin-search-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .admin-search-bar input,
+        .admin-search-bar select {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border var(--transition);
+        }
+        .admin-search-bar input:focus,
+        .admin-search-bar select:focus {
+            border-color: var(--gold);
+        }
+        .admin-search-bar input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid rgba(212, 168, 83, 0.04);
+            margin-bottom: 24px;
+        }
+        .chart-container canvas {
+            max-height: 280px;
+            width: 100% !important;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-light .admin-sidebar {
+            background: #f8f6f2;
+            border-right-color: #e0ddd6;
+        }
+        .admin-light .admin-main .admin-topbar {
+            background: #ffffff;
+            border-bottom-color: #e0ddd6;
+        }
+        .admin-light .stat-card,
+        .admin-light .admin-table-wrap,
+        .admin-light .chart-container {
+            background: #ffffff;
+            border-color: #e0ddd6;
+        }
+        .admin-light .admin-table th {
+            background: #f5f3f0;
+        }
+        .admin-light .admin-table td {
+            border-bottom-color: #e8e5e0;
+        }
+        .admin-light .admin-table tr:hover td {
+            background: #f8f6f2;
+        }
+        .admin-light .admin-form .form-group input,
+        .admin-light .admin-form .form-group select,
+        .admin-light .admin-form .form-group textarea {
+            background: #ffffff;
+            border-color: #d0cec8;
+            color: #1a1a1a;
+        }
+        .admin-light .cover-upload-area,
+        .admin-light .pdf-upload-area {
+            background: #faf8f5;
+        }
+        .admin-light .admin-login-modal {
+            background: #ffffff;
+        }
+        .admin-light .admin-login-modal .input-group input {
+            background: #f5f3f0;
+        }
+        .admin-light .toast {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        /* ─── AUTH ─── */
+        .auth-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 6000;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-overlay.active {
+            display: flex;
+        }
+        .auth-modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 36px 40px;
+            max-width: 440px;
+            width: 100%;
+            border: 1px solid rgba(212, 168, 83, 0.08);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .auth-modal h3 {
+            font-size: 1.5rem;
+            font-family: 'Georgia', serif;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .auth-modal .sub {
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .auth-modal .form-group {
+            margin-bottom: 14px;
+        }
+        .auth-modal .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+        .auth-modal .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border var(--transition);
+        }
+        .auth-modal .form-group input:focus {
+            border-color: var(--gold);
+        }
+        .auth-modal .auth-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .auth-modal .auth-actions .btn {
+            width: 100%;
+            text-align: center;
+        }
+        .auth-modal .auth-switch {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .auth-modal .auth-switch button {
+            background: none;
+            border: none;
+            color: var(--gold);
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+        .auth-modal .auth-switch button:hover {
+            color: var(--gold-light);
+        }
+        .auth-modal .error {
+            color: #ff6b6b;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 8px;
+            display: none;
+        }
+        .auth-modal .error.show {
+            display: block;
+        }
+        .auth-modal .otp-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .auth-modal .otp-row input {
+            flex: 1;
+        }
+        .auth-modal .otp-row .btn-sm {
+            flex-shrink: 0;
+        }
+        .auth-modal .close-auth {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0 4px;
+            margin-top: -8px;
+        }
+        .auth-modal .close-auth:hover {
+            color: var(--text-primary);
+        }
+
+        .cover-img-thumb {
+            width: 40px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 168, 83, 0.06);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-muted);
+        }
+        .empty-state .emoji {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ TOAST ═══ -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ═══ HEADER ═══ -->
+    <header id="header">
+        <div class="container nav-inner">
+            <button class="logo" id="logoBtn" aria-label="Home">
+                <span class="logo-icon">📚</span>
+                <span><span class="gold">Pustakalu</span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a class="active" data-page="home">Home</a></li>
+                <li><a data-page="books">Books</a></li>
+                <li><a data-page="comics">Comics</a></li>
+                <li><a data-page="contact">Contact</a></li>
+                <li><a data-page="admin" id="adminNavLink" style="display:none;">⚙️ Admin</a></li>
+            </ul>
+            <div class="nav-right">
+                <div id="userBadgeContainer"></div>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero" id="page-home">
+        <div class="container hero-grid">
+            <div class="hero-content fade-in">
+                <h1><span class="highlight">Read, Enjoy</span></h1>
+                <p>Read books and comics completely free. Uploaded PDFs render exactly as they appear.</p>
+                <div class="hero-btns">
+                    <button class="btn" data-page="books">📖 Read Books</button>
+                    <button class="btn btn-outline" data-page="comics">🎨 View Comics</button>
+                    <button class="btn btn-secondary" id="heroAuthBtn">🔑 Sign In</button>
+                </div>
+                <div class="hero-stats">
+                    <div><span class="num" id="statBooks">0</span><span class="label">Books</span></div>
+                    <div><span class="num" id="statComics">0</span><span class="label">Comics</span></div>
+                    <div><span class="num" id="statReaders">0</span><span class="label">Readers</span></div>
+                </div>
+            </div>
+            <div class="hero-visual fade-in">
+                <div class="hero-book-stack" id="heroStack"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ BOOKS PAGE ═══ -->
+    <section class="section" id="page-books" style="display:none;">
+        <div class="container">
+            <div class="grid-header">
+                <div>
+                    <h2 class="section-title">📖 <span>Books</span></h2>
+                    <p class="section-sub">Amazing stories, novels and literature</p>
+                </div>
+                <div><span style="color:var(--text-muted);font-size:0.85rem;" id="bookCount"></span></div>
+            </div>
+            <div class="grid" id="booksGrid"></div>
+        </div>
+    </section>
+
+    <!-- ═══ COMICS PAGE ═══ -->
+    <section class="section section-alt" id="page-comics" style="display:none;">
+        <div class="container">
+            <div class="grid-header">
+                <div>
+                    <h2 class="section-title">🎨 <span>Comics</span></h2>
+                    <p class="section-sub">Colorful stories, graphic novels – free for everyone</p>
+                </div>
+                <div><span style="color:var(--text-muted);font-size:0.85rem;" id="comicCount"></span></div>
+            </div>
+            <div class="grid" id="comicsGrid"></div>
+        </div>
+    </section>
+
+    <!-- ═══ CONTACT PAGE ═══ -->
+    <section class="contact-page" id="page-contact" style="display:none;">
+        <div class="container">
+            <h1>📬 Contact Us</h1>
+            <p>Have questions, suggestions, or feedback? Reach out to us – we'd love to hear from you.</p>
+            <div class="contact-info">
+                <div><div class="label">Email</div><div class="value">hello@pustakalu.in</div></div>
+                <div><div class="label">Social</div><div class="value">@pustakalu</div></div>
+                <div><div class="label">Response Time</div><div class="value">24-48 hours</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PDF READER ═══ -->
+    <div class="reading-view" id="readingView">
+        <div class="reading-container">
+            <div class="reading-header">
+                <button class="back-btn" id="closeReaderBtn">← Back</button>
+                <span class="book-title" id="readerTitle">Title <small id="readerType"></small></span>
+                <button class="share-btn" id="shareBtn">🔗 Share</button>
+                <span class="page-info" id="pageInfo">Page 0 / 0</span>
+            </div>
+            <div class="pdf-progress"><div class="progress-bar" id="progressBar"></div></div>
+            <div class="pdf-viewer" id="pdfViewer"></div>
+            <div class="pdf-controls">
+                <button id="prevPage">← Previous</button>
+                <div class="page-indicator">
+                    <input type="number" id="pageInput" min="1" value="1" />
+                    <span>/ <span id="totalPages">0</span></span>
+                </div>
+                <button id="nextPage">Next →</button>
+                <div class="zoom-controls">
+                    <button id="zoomOut">−</button>
+                    <span id="zoomLevel">100%</span>
+                    <button id="zoomIn">+</button>
+                </div>
+                <button id="fullscreenBtn">⛶</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ AUTH MODAL ═══ -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-modal">
+            <button class="close-auth" id="closeAuthBtn">✕</button>
+            <h3 id="authTitle">🔑 Welcome</h3>
+            <p class="sub" id="authSub">Sign in to save your reading progress</p>
+            <div id="authFormContainer">
+                <div id="loginForm">
+                    <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="your@email.com" /></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" /></div>
+                    <div class="error" id="authError"></div>
+                    <div class="auth-actions">
+                        <button class="btn" id="authLoginBtn">Sign In</button>
+                        <button class="btn btn-secondary" id="authSendOtpBtn">📱 OTP</button>
+                    </div>
+                    <div class="auth-switch">Don't have an account? <button id="authSwitchToRegister">Create one</button></div>
+                </div>
+                <div id="registerForm" style="display:none;">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="registerName" placeholder="Your name" /></div>
+                    <div class="form-group"><label>Email</label><input type="email" id="registerEmail" placeholder="your@email.com" /></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="registerPassword" placeholder="Min 6 characters" /></div>
+                    <div class="error" id="registerError"></div>
+                    <div class="auth-actions"><button class="btn" id="authRegisterBtn">Create Account</button></div>
+                    <div class="auth-switch">Already have an account? <button id="authSwitchToLogin">Sign in</button></div>
+                </div>
+                <div id="otpForm" style="display:none;">
+                    <div class="form-group"><label>OTP Code</label>
+                        <div class="otp-row">
+                            <input type="text" id="otpInput" placeholder="6-digit code" maxlength="6" />
+                            <button class="btn btn-sm btn-outline" id="otpResendBtn">Resend</button>
+                        </div>
+                    </div>
+                    <div class="error" id="otpError"></div>
+                    <div class="auth-actions">
+                        <button class="btn" id="otpVerifyBtn">Verify OTP</button>
+                        <button class="btn btn-secondary" id="otpBackBtn">← Back</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ADMIN LOGIN ═══ -->
+    <div class="admin-login-overlay" id="adminLoginOverlay">
+        <div class="admin-login-modal">
+            <h3>🔐 Admin Login</h3>
+            <p>Enter admin credentials to access the dashboard.</p>
+            <div class="input-group"><input type="email" id="adminLoginEmail" value="admin@admin.com" /></div>
+            <div class="input-group">
+                <input type="password" id="adminLoginPassword" value="admin123" />
+                <button class="toggle-pw" id="adminTogglePw">👁️</button>
+            </div>
+            <div class="error" id="adminLoginError">Invalid credentials.</div>
+            <div class="modal-actions">
+                <button class="btn" id="adminLoginBtn">Login</button>
+                <button class="btn btn-outline" id="adminLoginCancelBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ ADMIN PANEL ═══ -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-sidebar" id="adminSidebar">
+            <div class="sidebar-header"><span class="logo-text">📚 Pustakalu</span><button class="close-sidebar" id="closeSidebarBtn">✕</button></div>
+            <div class="sidebar-nav" id="sidebarNav"></div>
+            <div class="sidebar-footer">
+                <div class="user-info"><span class="avatar">A</span><div><div class="name" id="adminUserName">Admin</div><div class="role">Administrator</div></div></div>
+                <button class="logout-btn" id="adminLogoutBtn">🚪 Sign Out</button>
+            </div>
+        </div>
+        <div class="admin-main">
+            <div class="admin-topbar">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="hamburger" id="hamburgerBtn">☰</button>
+                    <span class="page-title" id="adminPageTitle">Dashboard</span>
+                </div>
+                <div class="topbar-actions">
+                    <button class="theme-toggle" id="themeToggle">🌓</button>
+                    <span style="font-size:0.8rem;color:var(--text-muted);" id="adminDateTime"></span>
+                </div>
+            </div>
+            <div class="admin-content" id="adminContent"></div>
+        </div>
+    </div>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer>
+        <div class="container">
+            <div class="brand">📚 <span class="gold">Pustakalu</span></div>
+            <div class="links">
+                <button data-page="home">Home</button>
+                <button data-page="books">Books</button>
+                <button data-page="comics">Comics</button>
+                <button data-page="contact">📧 Contact</button>
+            </div>
+            <p style="font-size:0.75rem;margin-top:6px;">© 2026 · Completely Free · No Downloads · Just Reading</p>
+        </div>
+    </footer>
+
+    <!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+    <script>
+        (function() {
+            'use strict';
+
+            // PDF.js config
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  INDEXED DB - Stores PDFs as Blobs (shared across tabs)
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const DB_NAME = 'PustakaluDB';
+            const DB_VERSION = 1;
+            let db = null;
+
+            function openDB() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+                    request.onupgradeneeded = function(e) {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains('books')) {
+                            db.createObjectStore('books', { keyPath: 'id' });
+                        }
+                        if (!db.objectStoreNames.contains('comics')) {
+                            db.createObjectStore('comics', { keyPath: 'id' });
+                        }
+                        if (!db.objectStoreNames.contains('pdfs')) {
+                            db.createObjectStore('pdfs', { keyPath: 'id' });
+                        }
+                    };
+                    request.onsuccess = function(e) {
+                        db = e.target.result;
+                        resolve(db);
+                    };
+                    request.onerror = function(e) {
+                        reject(e.target.error);
+                    };
+                });
+            }
+
+            function putBook(storeName, data) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const request = store.put(data);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function getAllBooks(storeName) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const request = store.getAll();
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function getBook(storeName, id) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction(storeName, 'readonly');
+                    const store = tx.objectStore(storeName);
+                    const request = store.get(id);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function deleteBook(storeName, id) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction(storeName, 'readwrite');
+                    const store = tx.objectStore(storeName);
+                    const request = store.delete(id);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function putPDF(id, pdfBlob) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction('pdfs', 'readwrite');
+                    const store = tx.objectStore('pdfs');
+                    const request = store.put({ id: id, data: pdfBlob });
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function getPDF(id) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction('pdfs', 'readonly');
+                    const store = tx.objectStore('pdfs');
+                    const request = store.get(id);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            function deletePDF(id) {
+                return new Promise((resolve, reject) => {
+                    if (!db) return reject('DB not open');
+                    const tx = db.transaction('pdfs', 'readwrite');
+                    const store = tx.objectStore('pdfs');
+                    const request = store.delete(id);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  STATE
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            let allBooks = [];
+            let allComics = [];
+            let currentPage = 'home';
+            let currentUser = null;
+            let users = [];
+            let otpSessions = {};
+            let pendingOtpEmail = '';
+            let isAdminLoggedIn = false;
+            let adminTheme = 'dark';
+            let adminCurrentPage = 'dashboard';
+            let adminCategories = ['Fiction', 'Poetry', 'Comic', 'Action', 'Superhero', 'Short Story', 'Inspirational'];
+            let adminLanguages = [{ code: 'en', name: 'English', enabled: true }];
+            let adminAuthors = [];
+            let adminOrders = [];
+            let adminReviews = [];
+            let adminActivityLogs = [];
+
+            // Add book wizard
+            let addBookStep = 1;
+            let addBookData = {};
+            let addBookCoverData = null;
+            let addBookPdfFile = null;
+            let addBookTotalPages = 0;
+
+            // PDF Reader
+            let pdfDoc = null;
+            let currentPageNum = 1;
+            let currentScale = 1.0;
+            let totalPagesCount = 0;
+            let currentReaderId = null;
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  DOM REFS
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const $ = (id) => document.getElementById(id);
+            const qsa = (sel, ctx) => (ctx || document).querySelectorAll(sel);
+
+            const pages = {
+                home: $('page-home'),
+                books: $('page-books'),
+                comics: $('page-comics'),
+                contact: $('page-contact'),
+            };
+            const navLinks = qsa('.nav-links a');
+            const heroStack = $('heroStack');
+            const booksGrid = $('booksGrid');
+            const comicsGrid = $('comicsGrid');
+            const readingView = $('readingView');
+            const readerTitle = $('readerTitle');
+            const readerType = $('readerType');
+            const pdfViewer = $('pdfViewer');
+            const pageInfo = $('pageInfo');
+            const totalPagesEl = $('totalPages');
+            const pageInput = $('pageInput');
+            const prevPageBtn = $('prevPage');
+            const nextPageBtn = $('nextPage');
+            const zoomInBtn = $('zoomIn');
+            const zoomOutBtn = $('zoomOut');
+            const zoomLevel = $('zoomLevel');
+            const progressBar = $('progressBar');
+            const fullscreenBtn = $('fullscreenBtn');
+            const toast = $('toast');
+            const userBadgeContainer = $('userBadgeContainer');
+
+            const adminOverlay = $('adminOverlay');
+            const adminSidebar = $('adminSidebar');
+            const sidebarNav = $('sidebarNav');
+            const closeSidebarBtn = $('closeSidebarBtn');
+            const hamburgerBtn = $('hamburgerBtn');
+            const adminPageTitle = $('adminPageTitle');
+            const adminContent = $('adminContent');
+            const themeToggle = $('themeToggle');
+            const adminDateTime = $('adminDateTime');
+            const adminLoginOverlay = $('adminLoginOverlay');
+            const adminLoginEmail = $('adminLoginEmail');
+            const adminLoginPassword = $('adminLoginPassword');
+            const adminLoginBtn = $('adminLoginBtn');
+            const adminLoginCancelBtn = $('adminLoginCancelBtn');
+            const adminLoginError = $('adminLoginError');
+            const adminTogglePw = $('adminTogglePw');
+            const adminLogoutBtn = $('adminLogoutBtn');
+
+            const authOverlay = $('authOverlay');
+            const closeAuthBtn = $('closeAuthBtn');
+            const authTitle = $('authTitle');
+            const authSub = $('authSub');
+            const loginForm = $('loginForm');
+            const registerForm = $('registerForm');
+            const otpForm = $('otpForm');
+            const loginEmail = $('loginEmail');
+            const loginPassword = $('loginPassword');
+            const authLoginBtn = $('authLoginBtn');
+            const authSendOtpBtn = $('authSendOtpBtn');
+            const authSwitchToRegister = $('authSwitchToRegister');
+            const authSwitchToLogin = $('authSwitchToLogin');
+            const registerName = $('registerName');
+            const registerEmail = $('registerEmail');
+            const registerPassword = $('registerPassword');
+            const authRegisterBtn = $('authRegisterBtn');
+            const otpInput = $('otpInput');
+            const otpResendBtn = $('otpResendBtn');
+            const otpVerifyBtn = $('otpVerifyBtn');
+            const otpBackBtn = $('otpBackBtn');
+            const authError = $('authError');
+            const registerError = $('registerError');
+            const otpError = $('otpError');
+            const heroAuthBtn = $('heroAuthBtn');
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  USER AUTH
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function loadUsers() {
+                try {
+                    const stored = localStorage.getItem('pustakalu_users');
+                    if (stored) { users = JSON.parse(stored); return; }
+                } catch (e) {}
+                users = [
+                    { id: 'user_demo_1', name: 'Demo User', email: 'demo@demo.com', password: 'demo123', readingHistory: [],
+                        createdAt: Date.now() },
+                    { id: 'user_admin_1', name: 'Admin', email: 'admin@admin.com', password: 'admin123', readingHistory: [],
+                        createdAt: Date.now() }
+                ];
+                saveUsers();
+            }
+
+            function saveUsers() {
+                try { localStorage.setItem('pustakalu_users', JSON.stringify(users)); } catch (e) {}
+            }
+
+            function loadCurrentUser() {
+                try {
+                    const stored = localStorage.getItem('pustakalu_current_user');
+                    if (stored) {
+                        currentUser = JSON.parse(stored);
+                        const exists = users.find(u => u.id === currentUser.id);
+                        if (!exists) { currentUser = null;
+                            localStorage.removeItem('pustakalu_current_user'); }
+                        return;
+                    }
+                } catch (e) {}
+                currentUser = null;
+            }
+
+            function saveCurrentUser() {
+                try {
+                    if (currentUser) localStorage.setItem('pustakalu_current_user', JSON.stringify(currentUser));
+                    else localStorage.removeItem('pustakalu_current_user');
+                } catch (e) {}
+            }
+
+            function generateOTP() { return String(Math.floor(100000 + Math.random() * 900000)); }
+
+            function sendOTP(email) {
+                const otp = generateOTP();
+                otpSessions[email] = { otp: otp, expires: Date.now() + 600000 };
+                console.log('📧 OTP for ' + email + ': ' + otp);
+                showToast('📧 OTP sent to ' + email + ' (check console)');
+                if (confirm('📱 Demo OTP for ' + email + ': ' + otp + '\n\nClick OK to continue.')) {}
+                return otp;
+            }
+
+            function verifyOTP(email, otp) {
+                const session = otpSessions[email];
+                if (!session) return { success: false, message: 'No OTP request found.' };
+                if (Date.now() > session.expires) { delete otpSessions[email]; return { success: false,
+                        message: 'OTP expired.' }; }
+                if (session.otp === otp) { delete otpSessions[email]; return { success: true, message: 'OTP verified' }; }
+                return { success: false, message: 'Invalid OTP.' };
+            }
+
+            function registerUser(name, email, password) {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false,
+                    message: 'Please enter a valid email address.' };
+                if (users.find(u => u.email === email)) return { success: false, message: 'Email already registered.' };
+                if (password.length < 6) return { success: false, message: 'Password must be at least 6 characters.' };
+                if (name.trim().length < 2) return { success: false, message: 'Please enter your full name.' };
+                const user = { id: 'user_' + Date.now(), name: name.trim(), email: email.trim(), password: password,
+                    readingHistory: [], createdAt: Date.now() };
+                users.push(user);
+                saveUsers();
+                return { success: true, user };
+            }
+
+            function loginUser(email, password) {
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false,
+                    message: 'Please enter a valid email address.' };
+                const user = users.find(u => u.email === email);
+                if (!user) return { success: false, message: 'No account found with this email.' };
+                if (user.password !== password) return { success: false, message: 'Incorrect password.' };
+                return { success: true, user };
+            }
+
+            function setCurrentUser(user) {
+                currentUser = user;
+                saveCurrentUser();
+                renderUserBadge();
+                const idx = users.findIndex(u => u.id === user.id);
+                if (idx > -1) { users[idx] = user;
+                    saveUsers(); }
+                if (user) showToast('👋 Welcome, ' + user.name + '!');
+            }
+
+            function logoutUser() {
+                currentUser = null;
+                localStorage.removeItem('pustakalu_current_user');
+                renderUserBadge();
+                showToast('🔒 Logged out');
+                closeAuthModal();
+            }
+
+            function addToHistory(itemId, type, pageNum) {
+                if (!currentUser) return;
+                const user = users.find(u => u.id === currentUser.id);
+                if (!user) return;
+                const existing = user.readingHistory.find(h => h.itemId === itemId && h.type === type);
+                if (existing) { existing.lastRead = Date.now();
+                    existing.pageNum = pageNum; } else { user.readingHistory.push({ itemId, type, pageNum,
+                        lastRead: Date.now() }); }
+                currentUser = user;
+                saveUsers();
+                saveCurrentUser();
+            }
+
+            function getUserHistory() {
+                if (!currentUser) return [];
+                const user = users.find(u => u.id === currentUser.id);
+                if (!user) return [];
+                return user.readingHistory.sort((a, b) => b.lastRead - a.lastRead);
+            }
+
+            function openAuthModal(mode) {
+                authOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                otpForm.style.display = 'none';
+                authError.classList.remove('show');
+                registerError.classList.remove('show');
+                otpError.classList.remove('show');
+                loginEmail.value = '';
+                loginPassword.value = '';
+                registerName.value = '';
+                registerEmail.value = '';
+                registerPassword.value = '';
+                otpInput.value = '';
+                if (mode === 'register') {
+                    loginForm.style.display = 'none';
+                    registerForm.style.display = 'block';
+                    authTitle.textContent = '📝 Create Account';
+                    authSub.textContent = 'Join Pustakalu and track your reading';
+                } else {
+                    authTitle.textContent = '🔑 Welcome Back';
+                    authSub.textContent = 'Sign in to save your reading progress';
+                }
+                setTimeout(() => { if (mode === 'register') registerName.focus();
+                    else loginEmail.focus(); }, 300);
+            }
+
+            function closeAuthModal() {
+                authOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+                pendingOtpEmail = '';
+                otpInput.value = '';
+                loginForm.style.display = 'block';
+                otpForm.style.display = 'none';
+                registerForm.style.display = 'none';
+            }
+
+            function showAuthError(msg) { authError.textContent = msg;
+                authError.classList.add('show'); }
+
+            function showRegisterError(msg) { registerError.textContent = msg;
+                registerError.classList.add('show'); }
+
+            function showOtpError(msg) { otpError.textContent = msg;
+                otpError.classList.add('show'); }
+
+            function renderUserBadge() {
+                if (currentUser) {
+                    const initial = currentUser.name.charAt(0).toUpperCase();
+                    userBadgeContainer.innerHTML = `
+                        <div class="user-badge" id="userBadge">
+                            <span class="avatar">${initial}</span>
+                            <span class="uname">${currentUser.name}</span>
+                            <span style="font-size:0.6rem;">▼</span>
+                            <div class="user-dropdown" id="userDropdown">
+                                <button id="userHistoryBtn">📖 Reading History</button>
+                                <button id="userLogoutBtn">🚪 Sign Out</button>
+                            </div>
+                        </div>
+                    `;
+                    const badge = $('userBadge');
+                    const dropdown = $('userDropdown');
+                    badge.addEventListener('click', (e) => { e.stopPropagation();
+                        dropdown.classList.toggle('active'); });
+                    document.addEventListener('click', () => dropdown.classList.remove('active'));
+                    $('userLogoutBtn').addEventListener('click', logoutUser);
+                    $('userHistoryBtn').addEventListener('click', () => {
+                        dropdown.classList.remove('active');
+                        const history = getUserHistory();
+                        if (history.length === 0) { showToast('📭 No reading history yet.'); return; }
+                        let msg = '📖 Your Reading History:\n\n';
+                        history.forEach((h, i) => {
+                            const data = h.type === 'book' ? allBooks : allComics;
+                            const item = data.find(d => d.id === h.itemId);
+                            if (item) {
+                                msg += (i + 1) + '. ' + item.title + ' (' + h.type + ') - Page ' + (h
+                                .pageNum || 1) + '\n';
+                            }
+                        });
+                        alert(msg);
+                    });
+                } else {
+                    userBadgeContainer.innerHTML =
+                        `<button class="btn btn-sm btn-outline" id="authNavBtn" style="padding:4px 14px;font-size:0.75rem;">🔑 Sign In</button>`;
+                    const authNavBtn = $('authNavBtn');
+                    if (authNavBtn) authNavBtn.addEventListener('click', () => openAuthModal('login'));
+                }
+            }
+
+            function handleLogin() {
+                const email = loginEmail.value.trim();
+                const password = loginPassword.value.trim();
+                if (!email || !password) { showAuthError('Please fill in all fields.'); return; }
+                const result = loginUser(email, password);
+                if (result.success) { setCurrentUser(result.user);
+                    closeAuthModal(); } else { showAuthError(result.message); }
+            }
+
+            function handleSendOtp() {
+                const email = loginEmail.value.trim();
+                if (!email) { showAuthError('Please enter your email address.'); return; }
+                const user = users.find(u => u.email === email);
+                if (!user) { showAuthError('No account found with this email.'); return; }
+                pendingOtpEmail = email;
+                sendOTP(email);
+                loginForm.style.display = 'none';
+                otpForm.style.display = 'block';
+                authTitle.textContent = '📱 Verify OTP';
+                authSub.textContent = 'Enter the 6-digit code sent to ' + email;
+                otpError.classList.remove('show');
+                otpInput.value = '';
+                setTimeout(() => otpInput.focus(), 300);
+            }
+
+            function handleVerifyOtp() {
+                const otp = otpInput.value.trim();
+                if (!otp || otp.length !== 6) { showOtpError('Please enter a valid 6-digit OTP.'); return; }
+                const result = verifyOTP(pendingOtpEmail, otp);
+                if (result.success) {
+                    const user = users.find(u => u.email === pendingOtpEmail);
+                    if (user) { setCurrentUser(user);
+                        closeAuthModal(); } else { showOtpError('User not found.'); }
+                } else { showOtpError(result.message); }
+            }
+
+            function handleRegister() {
+                const name = registerName.value.trim();
+                const email = registerEmail.value.trim();
+                const password = registerPassword.value.trim();
+                if (!name || !email || !password) { showRegisterError('Please fill in all fields.'); return; }
+                const result = registerUser(name, email, password);
+                if (result.success) { setCurrentUser(result.user);
+                    closeAuthModal();
+                    showToast('🎉 Welcome, ' + name + '!'); } else { showRegisterError(result.message); }
+            }
+
+            function switchToRegister() {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                otpForm.style.display = 'none';
+                authTitle.textContent = '📝 Create Account';
+                authSub.textContent = 'Join Pustakalu and track your reading';
+                authError.classList.remove('show');
+                registerError.classList.remove('show');
+                setTimeout(() => registerName.focus(), 300);
+            }
+
+            function switchToLogin() {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                otpForm.style.display = 'none';
+                authTitle.textContent = '🔑 Welcome Back';
+                authSub.textContent = 'Sign in to save your reading progress';
+                authError.classList.remove('show');
+                registerError.classList.remove('show');
+                setTimeout(() => loginEmail.focus(), 300);
+            }
+
+            function goBackToLoginFromOtp() {
+                loginForm.style.display = 'block';
+                otpForm.style.display = 'none';
+                authTitle.textContent = '🔑 Welcome Back';
+                authSub.textContent = 'Sign in to save your reading progress';
+                otpError.classList.remove('show');
+                pendingOtpEmail = '';
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN LOGIN
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function showAdminLogin() {
+                adminLoginOverlay.classList.add('active');
+                adminLoginError.classList.remove('show');
+                adminLoginPassword.value = '';
+                setTimeout(() => adminLoginEmail.focus(), 100);
+            }
+
+            function hideAdminLogin() { adminLoginOverlay.classList.remove('active'); }
+
+            function adminLoginHandler() {
+                const email = adminLoginEmail.value.trim();
+                const password = adminLoginPassword.value.trim();
+                if (!email || !password) {
+                    adminLoginError.textContent = 'Please enter both email and password.';
+                    adminLoginError.classList.add('show');
+                    return;
+                }
+                if (email === 'admin@admin.com' && password === 'admin123') {
+                    isAdminLoggedIn = true;
+                    localStorage.setItem('pustakalu_admin', 'true');
+                    hideAdminLogin();
+                    openAdmin();
+                    showToast('✅ Welcome Admin!');
+                    if (!users.find(u => u.email === email)) {
+                        users.push({ id: 'user_admin_' + Date.now(), name: 'Admin', email: email, password: password,
+                            readingHistory: [], createdAt: Date.now() });
+                        saveUsers();
+                    }
+                } else {
+                    const user = users.find(u => u.email === email && u.password === password && u.email ===
+                        'admin@admin.com');
+                    if (user) {
+                        isAdminLoggedIn = true;
+                        localStorage.setItem('pustakalu_admin', 'true');
+                        hideAdminLogin();
+                        openAdmin();
+                        showToast('✅ Welcome Admin!');
+                    } else {
+                        adminLoginError.textContent = 'Invalid admin credentials.';
+                        adminLoginError.classList.add('show');
+                        adminLoginPassword.value = '';
+                        adminLoginPassword.focus();
+                    }
+                }
+            }
+
+            function adminLogoutHandler() {
+                isAdminLoggedIn = false;
+                localStorage.setItem('pustakalu_admin', 'false');
+                closeAdmin();
+                hideAdminLogin();
+                const adminLink = $('adminNavLink');
+                adminLink.style.display = 'none';
+                showToast('🔒 Logged out from admin');
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  NAVIGATION
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function navigate(page) {
+                if (page === 'admin') { openAdmin(); return; }
+                currentPage = page;
+                Object.keys(pages).forEach(key => { pages[key].style.display = key === page ? 'block' : 'none'; });
+                navLinks.forEach(link => { link.classList.toggle('active', link.dataset.page === page); });
+                document.querySelectorAll('footer .links button').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.page === page);
+                });
+                closeMenu();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (page === 'books') renderBooks();
+                if (page === 'comics') renderComics();
+                if (page === 'home') renderHero();
+                updateCounts();
+                renderUserBadge();
+            }
+
+            function closeMenu() {
+                const toggle = $('menuToggle');
+                const links = $('navLinks');
+                toggle.classList.remove('open');
+                links.classList.remove('open');
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  RENDER FUNCTIONS
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderHero() {
+                const all = [...allBooks, ...allComics].filter(i => i.published);
+                const top3 = all.slice(0, 3);
+                if (top3.length === 0) {
+                    heroStack.innerHTML =
+                        `<div class="book-cover" style="grid-column:1/-1;padding:30px;font-size:0.9rem;color:var(--text-muted);">📚 No books yet. Admin can upload PDFs.</div>`;
+                    return;
+                }
+                heroStack.innerHTML = top3.map(item => {
+                    const hasCover = item.coverImage && item.coverImage.length > 100;
+                    return `
+                        <div class="book-cover" data-id="${item.id}" data-type="${item.type}">
+                            ${hasCover ? `<img class="cover-img" src="${item.coverImage}" alt="${item.title}" />` : ''}
+                            <span class="badge">${item.type === 'book' ? '📖' : '🎨'}</span>
+                            ${!hasCover ? `<span class="cover-emoji">${item.emoji || '📘'}</span>` : ''}
+                            <span class="title">${item.title}</span>
+                            <span class="author">${item.author}</span>
+                        </div>
+                    `;
+                }).join('');
+                heroStack.querySelectorAll('.book-cover').forEach(el => {
+                    el.addEventListener('click', function() {
+                        openPDFReader(parseInt(this.dataset.id), this.dataset.type);
+                    });
+                });
+            }
+
+            function renderBooks() {
+                const published = allBooks.filter(b => b.published);
+                $('bookCount').textContent = published.length + ' Books';
+                if (published.length === 0) {
+                    booksGrid.innerHTML =
+                        `<div class="empty-state"><div class="emoji">📭</div><h3>No books yet</h3><p>Admin can upload PDF books from the admin panel.</p></div>`;
+                    return;
+                }
+                booksGrid.innerHTML = published.map(book => {
+                    const hasCover = book.coverImage && book.coverImage.length > 100;
+                    const hasPdf = book.hasPdf;
+                    return `
+                        <div class="card" data-id="${book.id}" data-type="${book.type}">
+                            <div class="card-cover">
+                                ${hasCover ? `<img class="cover-img" src="${book.coverImage}" alt="${book.title}" />` : ''}
+                                <span class="type-badge">📖</span>
+                                ${!hasCover ? `<span class="cover-emoji" style="font-size:3.5rem;">${book.emoji || '📘'}</span>` : ''}
+                                ${hasPdf ? '<span style="position:absolute;bottom:40px;right:10px;font-size:0.5rem;background:rgba(46,204,113,0.2);color:#2ecc71;padding:2px 8px;border-radius:10px;">PDF</span>' : ''}
+                            </div>
+                            <div class="card-body">
+                                <h3>${book.title}</h3>
+                                <div class="author">${book.author}</div>
+                                <div class="meta">
+                                    <span>📄 ${book.totalPages || 0} pages</span>
+                                    <span>📖 Book</span>
+                                    ${book.fileSize ? `<span>${book.fileSize}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                booksGrid.querySelectorAll('.card').forEach(el => {
+                    el.addEventListener('click', function() {
+                        openPDFReader(parseInt(this.dataset.id), this.dataset.type);
+                    });
+                });
+            }
+
+            function renderComics() {
+                const published = allComics.filter(c => c.published);
+                $('comicCount').textContent = published.length + ' Comics';
+                if (published.length === 0) {
+                    comicsGrid.innerHTML =
+                        `<div class="empty-state"><div class="emoji">🎨</div><h3>No comics yet</h3><p>Admin can upload PDF comics from the admin panel.</p></div>`;
+                    return;
+                }
+                comicsGrid.innerHTML = published.map(comic => {
+                    const hasCover = comic.coverImage && comic.coverImage.length > 100;
+                    const hasPdf = comic.hasPdf;
+                    return `
+                        <div class="card" data-id="${comic.id}" data-type="${comic.type}">
+                            <div class="card-cover">
+                                ${hasCover ? `<img class="cover-img" src="${comic.coverImage}" alt="${comic.title}" />` : ''}
+                                <span class="type-badge">🎨</span>
+                                ${!hasCover ? `<span class="cover-emoji" style="font-size:3.5rem;">${comic.emoji || '🎨'}</span>` : ''}
+                                ${hasPdf ? '<span style="position:absolute;bottom:40px;right:10px;font-size:0.5rem;background:rgba(46,204,113,0.2);color:#2ecc71;padding:2px 8px;border-radius:10px;">PDF</span>' : ''}
+                            </div>
+                            <div class="card-body">
+                                <h3>${comic.title}</h3>
+                                <div class="author">${comic.author}</div>
+                                <div class="meta">
+                                    <span>📄 ${comic.totalPages || 0} pages</span>
+                                    <span>🎨 Comic</span>
+                                    ${comic.fileSize ? `<span>${comic.fileSize}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                comicsGrid.querySelectorAll('.card').forEach(el => {
+                    el.addEventListener('click', function() {
+                        openPDFReader(parseInt(this.dataset.id), this.dataset.type);
+                    });
+                });
+            }
+
+            function updateCounts() {
+                const b = allBooks.filter(i => i.published).length;
+                const c = allComics.filter(i => i.published).length;
+                $('statBooks').textContent = b;
+                $('statComics').textContent = c;
+                $('statReaders').textContent = Math.floor((b + c) * 12 + 45 + users.length * 2);
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  PDF READER - Renders from IndexedDB Blob
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            async function openPDFReader(id, type) {
+                const data = type === 'book' ? allBooks : allComics;
+                const item = data.find(i => i.id === id);
+                if (!item || !item.published) { showToast('❌ Content not available'); return; }
+
+                // Check if PDF exists in IndexedDB
+                const pdfEntry = await getPDF(id);
+                if (!pdfEntry || !pdfEntry.data) {
+                    showToast('❌ PDF not found. Please upload the PDF in admin panel.');
+                    return;
+                }
+
+                // Close any existing reader
+                closePDFReader();
+
+                readingView.classList.add('active');
+                document.body.style.overflow = 'hidden';
+
+                readerTitle.textContent = item.title;
+                readerType.textContent = '— ' + (type === 'book' ? 'Book' : 'Comic');
+                currentReaderId = id;
+                currentPageNum = 1;
+                currentScale = 1.0;
+                zoomLevel.textContent = '100%';
+
+                // Load PDF from blob
+                try {
+                    const arrayBuffer = await pdfEntry.data.arrayBuffer();
+                    pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    totalPagesCount = pdfDoc.numPages;
+                    totalPagesEl.textContent = totalPagesCount;
+                    pageInput.max = totalPagesCount;
+                    pageInfo.textContent = 'Page 1 / ' + totalPagesCount;
+                    progressBar.style.width = '0%';
+                    renderPDFPage(1);
+                } catch (err) {
+                    console.error('PDF load error:', err);
+                    pdfViewer.innerHTML =
+                        `<div class="pdf-page-container" style="padding:40px;text-align:center;color:var(--text-muted);">❌ Failed to load PDF: ${err.message}</div>`;
+                    showToast('❌ Failed to load PDF');
+                }
+            }
+
+            function renderPDFPage(pageNum) {
+                if (!pdfDoc) return;
+                if (pageNum < 1) pageNum = 1;
+                if (pageNum > totalPagesCount) pageNum = totalPagesCount;
+                currentPageNum = pageNum;
+
+                pdfViewer.innerHTML =
+                    `<div class="pdf-page-container"><div class="page-loader"><div class="spinner"></div><span>Loading page ${pageNum}...</span></div></div>`;
+
+                pdfDoc.getPage(pageNum).then(function(page) {
+                    const containerWidth = pdfViewer.clientWidth - 32 || 800;
+                    let scale = currentScale;
+                    const viewport = page.getViewport({ scale: 1 });
+                    if (viewport.width * scale > containerWidth) {
+                        scale = containerWidth / viewport.width;
+                    }
+                    const scaledViewport = page.getViewport({ scale: scale });
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.width = scaledViewport.width;
+                    canvas.height = scaledViewport.height;
+                    canvas.style.width = '100%';
+                    canvas.style.height = 'auto';
+
+                    const renderContext = { canvasContext: context, viewport: scaledViewport };
+
+                    page.render(renderContext).promise.then(function() {
+                        const container = document.createElement('div');
+                        container.className = 'pdf-page-container';
+                        container.appendChild(canvas);
+                        pdfViewer.innerHTML = '';
+                        pdfViewer.appendChild(container);
+
+                        pageInfo.textContent = 'Page ' + currentPageNum + ' / ' + totalPagesCount;
+                        pageInput.value = currentPageNum;
+                        const progress = ((currentPageNum) / totalPagesCount) * 100;
+                        progressBar.style.width = Math.min(progress, 100) + '%';
+                        prevPageBtn.disabled = currentPageNum <= 1;
+                        nextPageBtn.disabled = currentPageNum >= totalPagesCount;
+
+                        if (currentUser && currentReaderId) {
+                            addToHistory(currentReaderId, 'book', currentPageNum);
+                        }
+                    }).catch(function(err) {
+                        pdfViewer.innerHTML =
+                            `<div class="pdf-page-container" style="padding:40px;text-align:center;color:var(--text-muted);">❌ Error rendering page ${pageNum}</div>`;
+                    });
+                }).catch(function(err) {
+                    pdfViewer.innerHTML =
+                        `<div class="pdf-page-container" style="padding:40px;text-align:center;color:var(--text-muted);">❌ Error loading page ${pageNum}</div>`;
+                });
+            }
+
+            function goToPage(pageNum) {
+                if (!pdfDoc) return;
+                if (pageNum < 1) pageNum = 1;
+                if (pageNum > totalPagesCount) pageNum = totalPagesCount;
+                renderPDFPage(pageNum);
+            }
+
+            function nextPage() { if (currentPageNum < totalPagesCount) renderPDFPage(currentPageNum + 1); }
+
+            function prevPage() { if (currentPageNum > 1) renderPDFPage(currentPageNum - 1); }
+
+            function zoomIn() { currentScale = Math.min(currentScale + 0.1, 3.0);
+                zoomLevel.textContent = Math.round(currentScale * 100) + '%'; if (pdfDoc) renderPDFPage(currentPageNum); }
+
+            function zoomOut() { currentScale = Math.max(currentScale - 0.1, 0.3);
+                zoomLevel.textContent = Math.round(currentScale * 100) + '%'; if (pdfDoc) renderPDFPage(currentPageNum); }
+
+            function toggleFullscreen() {
+                const container = readingView;
+                if (!document.fullscreenElement) { container.requestFullscreen?.() || container.webkitRequestFullscreen
+                        ?.(); } else { document.exitFullscreen?.() || document.webkitExitFullscreen?.(); }
+            }
+
+            function closePDFReader() {
+                readingView.classList.remove('active');
+                document.body.style.overflow = '';
+                pdfDoc = null;
+                currentReaderId = null;
+                currentPageNum = 1;
+                totalPagesCount = 0;
+                pdfViewer.innerHTML = '';
+                progressBar.style.width = '0%';
+            }
+
+            function shareBook() {
+                if (!currentReaderId) return;
+                const data = allBooks.find(b => b.id === currentReaderId) || allComics.find(c => c.id === currentReaderId);
+                if (!data) return;
+                const text = '📚 "' + data.title + '" — Read free on Pustakalu!';
+                const url = window.location.href;
+                if (navigator.share) { navigator.share({ title: data.title, text, url }).catch(() => {}); } else {
+                    navigator.clipboard.writeText(text + ' ' + url).then(() => showToast('✅ Link copied!')).catch(() =>
+                        showToast('📋 Link: ' + url));
+                }
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN PANEL
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function openAdmin() {
+                if (!isAdminLoggedIn) { showAdminLogin(); return; }
+                adminOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                const adminLink = $('adminNavLink');
+                adminLink.style.display = 'inline-block';
+                renderAdminSidebar();
+                navigateAdmin('dashboard');
+                updateAdminDateTime();
+                renderAdminDashboard();
+            }
+
+            function closeAdmin() {
+                adminOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+                const adminLink = $('adminNavLink');
+                if (!isAdminLoggedIn) adminLink.style.display = 'none';
+            }
+
+            const adminNavItems = [
+                { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+                { id: 'books', icon: '📚', label: 'Book Manager' },
+                { id: 'addbook', icon: '➕', label: 'Add New Book' },
+                { id: 'drafts', icon: '📝', label: 'Drafts' },
+                { id: 'categories', icon: '🏷️', label: 'Categories' },
+                { id: 'analytics', icon: '📈', label: 'Analytics' },
+            ];
+
+            function renderAdminSidebar() {
+                sidebarNav.innerHTML = '';
+                const groups = {
+                    'Content': ['dashboard', 'books', 'addbook', 'drafts'],
+                    'Catalog': ['categories'],
+                    'Insights': ['analytics'],
+                };
+                for (const [section, items] of Object.entries(groups)) {
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.className = 'nav-section';
+                    const titleDiv = document.createElement('div');
+                    titleDiv.className = 'section-title';
+                    titleDiv.textContent = section;
+                    sectionDiv.appendChild(titleDiv);
+                    items.forEach(id => {
+                        const navItem = adminNavItems.find(n => n.id === id);
+                        if (navItem) {
+                            const btn = document.createElement('button');
+                            btn.className = 'nav-item';
+                            btn.dataset.page = navItem.id;
+                            btn.innerHTML = `<span class="icon">${navItem.icon}</span> ${navItem.label}`;
+                            btn.addEventListener('click', () => { navigateAdmin(navItem.id); });
+                            if (navItem.id === adminCurrentPage) btn.classList.add('active');
+                            sectionDiv.appendChild(btn);
+                        }
+                    });
+                    sidebarNav.appendChild(sectionDiv);
+                }
+            }
+
+            function navigateAdmin(page) {
+                adminCurrentPage = page;
+                sidebarNav.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.toggle('active', el.dataset.page === page);
+                });
+                const navItem = adminNavItems.find(n => n.id === page);
+                adminPageTitle.textContent = navItem ? navItem.label : 'Dashboard';
+                switch (page) {
+                    case 'dashboard':
+                        renderAdminDashboard();
+                        break;
+                    case 'books':
+                        renderAdminBooks();
+                        break;
+                    case 'addbook':
+                        renderAdminAddBook();
+                        break;
+                    case 'drafts':
+                        renderAdminDrafts();
+                        break;
+                    case 'categories':
+                        renderAdminCategories();
+                        break;
+                    case 'analytics':
+                        renderAdminAnalytics();
+                        break;
+                    default:
+                        adminContent.innerHTML = '<p>Page under construction.</p>';
+                }
+                if (window.innerWidth <= 992) adminSidebar.classList.remove('open');
+            }
+
+            function renderAdminDashboard() {
+                const totalBooks = allBooks.length;
+                const publishedBooks = allBooks.filter(b => b.published).length;
+                const draftBooks = allBooks.filter(b => !b.published).length;
+                const totalComics = allComics.length;
+                const publishedComics = allComics.filter(c => c.published).length;
+
+                const html = `
+                    <div class="admin-stats-grid">
+                        <div class="stat-card"><div class="stat-number">${totalBooks + totalComics}</div><div class="stat-label">Total Books</div></div>
+                        <div class="stat-card"><div class="stat-number">${publishedBooks + publishedComics}</div><div class="stat-label">Published</div></div>
+                        <div class="stat-card"><div class="stat-number">${draftBooks}</div><div class="stat-label">Drafts</div></div>
+                        <div class="stat-card"><div class="stat-number">${adminCategories.length}</div><div class="stat-label">Categories</div></div>
+                        <div class="stat-card"><div class="stat-number">${adminReviews.length}</div><div class="stat-label">Reviews</div></div>
+                    </div>
+                    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                        <div class="stat-card"><h4 style="margin-bottom:8px;">📈 Recent Activity</h4>
+                            <div style="font-size:0.9rem;color:var(--text-secondary);">
+                                ${adminActivityLogs.slice(0,5).map(log => `<div>• ${log}</div>`).join('') || 'No recent activity.'}
+                            </div>
+                        </div>
+                        <div class="stat-card"><h4 style="margin-bottom:8px;">📚 Latest Uploaded</h4>
+                            <div style="font-size:0.9rem;color:var(--text-secondary);">
+                                ${[...allBooks, ...allComics].sort((a,b)=>b.createdAt - a.createdAt).slice(0,3).map(item => `<div>• ${item.title}</div>`).join('') || 'No books yet.'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                adminContent.innerHTML = html;
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN BOOK MANAGER - IndexedDB version
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderAdminBooks() {
+                const all = [...allBooks, ...allComics];
+                let html = `
+                    <div class="admin-search-bar">
+                        <input type="text" id="adminBookSearch" placeholder="Search books..." />
+                        <button class="btn btn-sm btn-secondary" id="adminBookRefresh">🔄 Refresh</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Title</th><th>Type</th><th>Pages</th><th>PDF</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+                            <tbody>
+                `;
+                if (all.length === 0) {
+                    html += `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">No books found. Upload your first PDF!</td></tr>`;
+                } else {
+                    all.forEach(item => {
+                        const statusClass = item.published ? 'published' : 'draft';
+                        const statusText = item.published ? 'Published' : 'Draft';
+                        const hasCover = item.coverImage && item.coverImage.length > 100;
+                        html += `
+                            <tr data-id="${item.id}" data-type="${item.type}">
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:10px;">
+                                        ${hasCover ? `<img class="cover-img-thumb" src="${item.coverImage}" alt="" />` : `<span style="font-size:1.4rem;">${item.emoji || '📘'}</span>`}
+                                        <div><strong>${item.title}</strong><br/><span style="font-size:0.7rem;color:var(--text-muted);">${item.author}</span></div>
+                                    </div>
+                                </td>
+                                <td><span style="font-size:0.75rem;">${item.type === 'book' ? '📖 Book' : '🎨 Comic'}</span></td>
+                                <td>${item.totalPages || 0}</td>
+                                <td>${item.hasPdf ? '✅' : '❌'}</td>
+                                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                                <td class="actions-cell" style="text-align:right;">
+                                    <button class="delete-item danger" title="Delete">🗑️</button>
+                                    <button class="toggle-pub" title="Toggle Publish">${item.published ? '🔽' : '🔼'}</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                html += `</tbody></table></div>`;
+                adminContent.innerHTML = html;
+
+                // Search
+                const searchInput = document.getElementById('adminBookSearch');
+                if (searchInput) {
+                    searchInput.addEventListener('input', function() {
+                        const term = this.value.toLowerCase().trim();
+                        document.querySelectorAll('.admin-table tbody tr').forEach(row => {
+                            const title = row.querySelector('strong')?.textContent?.toLowerCase() || '';
+                            row.style.display = title.includes(term) ? '' : 'none';
+                        });
+                    });
+                }
+
+                // Refresh
+                const refreshBtn = document.getElementById('adminBookRefresh');
+                if (refreshBtn) refreshBtn.addEventListener('click', renderAdminBooks);
+
+                // Delete
+                document.querySelectorAll('.delete-item').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        const row = this.closest('tr');
+                        const id = parseInt(row.dataset.id);
+                        const type = row.dataset.type;
+                        if (confirm('Delete this item permanently? PDF will also be removed.')) {
+                            await deleteBook(type === 'book' ? 'books' : 'comics', id);
+                            await deletePDF(id);
+                            await loadDataFromDB();
+                            renderAdminBooks();
+                            renderBooks();
+                            renderComics();
+                            renderHero();
+                            updateCounts();
+                            showToast('🗑️ Deleted');
+                        }
+                    });
+                });
+
+                // Toggle publish
+                document.querySelectorAll('.toggle-pub').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        const row = this.closest('tr');
+                        const id = parseInt(row.dataset.id);
+                        const type = row.dataset.type;
+                        const data = type === 'book' ? allBooks : allComics;
+                        const item = data.find(i => i.id === id);
+                        if (item) {
+                            item.published = !item.published;
+                            const storeName = type === 'book' ? 'books' : 'comics';
+                            await putBook(storeName, item);
+                            await loadDataFromDB();
+                            renderAdminBooks();
+                            renderBooks();
+                            renderComics();
+                            renderHero();
+                            updateCounts();
+                            showToast('✅ "' + item.title + '" ' + (item.published ? 'published' : 'drafted'));
+                        }
+                    });
+                });
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN ADD BOOK - Uploads PDF to IndexedDB
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderAdminAddBook() {
+                addBookStep = 1;
+                addBookData = {};
+                addBookCoverData = null;
+                addBookPdfFile = null;
+                addBookTotalPages = 0;
+                renderAddBookStep();
+            }
+
+            function renderAddBookStep() {
+                let html = `
+                    <div class="wizard-steps">
+                        ${[1,2,3,4,5].map(s => `
+                            <div class="step ${s === addBookStep ? 'active' : (s < addBookStep ? 'completed' : '')}" data-step="${s}">
+                                <span class="num">${s}</span> ${['Book Info','Upload PDF','Preview','Pricing','Publish'][s-1]}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="admin-form" id="addBookForm">
+                `;
+                switch (addBookStep) {
+                    case 1:
+                        html += `
+                            <h3>📝 Book Information</h3>
+                            <div class="form-group">
+                                <label>Book Title *</label>
+                                <input type="text" id="abTitle" placeholder="Enter title" value="${addBookData.title || ''}" />
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Author *</label>
+                                    <input type="text" id="abAuthor" placeholder="Author name" value="${addBookData.author || ''}" />
+                                </div>
+                                <div class="form-group">
+                                    <label>Type</label>
+                                    <select id="abType">
+                                        <option value="book" ${addBookData.type==='book'?'selected':''}>📖 Book</option>
+                                        <option value="comic" ${addBookData.type==='comic'?'selected':''}>🎨 Comic</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="abDescription" rows="3">${addBookData.description || ''}</textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select id="abCategory">
+                                        ${adminCategories.map(c => `<option value="${c}" ${addBookData.category===c?'selected':''}>${c}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tags</label>
+                                    <input type="text" id="abTags" placeholder="e.g. fiction, poetry" value="${addBookData.tags || ''}" />
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Cover Image</label>
+                                <div class="cover-upload-area" id="abCoverArea">
+                                    ${addBookCoverData ? `<img class="cover-preview" src="${addBookCoverData}" style="display:block;max-height:200px;" />` : '<span class="upload-hint">📤 Click to upload cover image (JPG, PNG)</span>'}
+                                    <input type="file" id="abCoverInput" accept="image/*" />
+                                    ${addBookCoverData ? `<button class="remove-cover show" id="abRemoveCover">✕</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn" id="abStep1Next">Next →</button>
+                            </div>
+                        `;
+                        break;
+                    case 2:
+                        html += `
+                            <h3>📤 Upload PDF File</h3>
+                            <div class="form-group">
+                                <label>PDF File *</label>
+                                <div class="pdf-upload-area" id="abPdfArea">
+                                    ${addBookPdfFile ? `<div class="pdf-info"><strong>📄 ${addBookPdfFile.name}</strong><br/>${addBookTotalPages} pages detected</div>` : '<span class="upload-hint">📤 Click to upload PDF (max 100MB)</span>'}
+                                    <input type="file" id="abPdfInput" accept=".pdf" />
+                                    ${addBookPdfFile ? `<button class="remove-pdf show" id="abRemovePdf">✕</button>` : ''}
+                                </div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">PDF will be stored in IndexedDB and rendered exactly as uploaded</div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" id="abStep2Back">← Back</button>
+                                <button class="btn" id="abStep2Next">Next →</button>
+                            </div>
+                        `;
+                        break;
+                    case 3:
+                        html += `
+                            <h3>👁️ Preview</h3>
+                            <div style="background:var(--bg-card);padding:20px;border-radius:var(--radius-sm);text-align:center;">
+                                <div style="font-size:3rem;">${addBookData.emoji || '📘'}</div>
+                                <h4>${addBookData.title || 'Title'}</h4>
+                                <p style="color:var(--text-muted);">${addBookData.author || 'Author'}</p>
+                                <p>${addBookData.description || 'Description'}</p>
+                                ${addBookPdfFile ? `<div style="margin-top:12px;padding:12px;background:rgba(46,204,113,0.1);border-radius:8px;color:#2ecc71;">✅ PDF ready: ${addBookPdfFile.name} (${addBookTotalPages} pages)</div>` : '<div style="margin-top:12px;padding:12px;background:rgba(231,76,60,0.1);border-radius:8px;color:#e74c3c;">⚠️ No PDF uploaded</div>'}
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" id="abStep3Back">← Back</button>
+                                <button class="btn" id="abStep3Next">Next →</button>
+                            </div>
+                        `;
+                        break;
+                    case 4:
+                        html += `
+                            <h3>💰 Pricing</h3>
+                            <div class="form-group">
+                                <label><input type="checkbox" id="abIsFree" checked /> Free</label>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Price (₹)</label>
+                                    <input type="number" id="abPrice" value="0" />
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" id="abStep4Back">← Back</button>
+                                <button class="btn" id="abStep4Next">Next →</button>
+                            </div>
+                        `;
+                        break;
+                    case 5:
+                        html += `
+                            <h3>🚀 Publish</h3>
+                            <div class="form-group">
+                                <label><input type="checkbox" id="abPublished" checked /> Publish Now</label>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-secondary" id="abStep5Back">← Back</button>
+                                <button class="btn btn-success" id="abSaveDraft">💾 Save Draft</button>
+                                <button class="btn" id="abPublishNow">📤 Publish Now</button>
+                            </div>
+                        `;
+                        break;
+                }
+                html += `</div>`;
+                adminContent.innerHTML = html;
+
+                // Step navigation
+                document.querySelectorAll('[id^="abStep"][id$="Next"]').forEach(el => {
+                    el.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        gatherAddBookData();
+                        if (addBookStep < 5) { addBookStep++;
+                            renderAddBookStep(); }
+                    });
+                });
+                document.querySelectorAll('[id^="abStep"][id$="Back"]').forEach(el => {
+                    el.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        gatherAddBookData();
+                        if (addBookStep > 1) { addBookStep--;
+                            renderAddBookStep(); }
+                    });
+                });
+
+                // Cover upload
+                const coverInput = document.getElementById('abCoverInput');
+                if (coverInput) {
+                    coverInput.addEventListener('change', function(e) {
+                        if (this.files && this.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = function(ev) {
+                                addBookCoverData = ev.target.result;
+                                renderAddBookStep();
+                            };
+                            reader.readAsDataURL(this.files[0]);
+                        }
+                    });
+                }
+                const removeCover = document.getElementById('abRemoveCover');
+                if (removeCover) {
+                    removeCover.addEventListener('click', function() {
+                        addBookCoverData = null;
+                        renderAddBookStep();
+                    });
+                }
+
+                // PDF upload
+                const pdfInput = document.getElementById('abPdfInput');
+                if (pdfInput) {
+                    pdfInput.addEventListener('change', function(e) {
+                        if (this.files && this.files[0]) {
+                            const file = this.files[0];
+                            if (file.type !== 'application/pdf') {
+                                showToast('❌ Please upload a PDF file');
+                                return;
+                            }
+                            if (file.size > 100 * 1024 * 1024) {
+                                showToast('❌ PDF size exceeds 100MB limit');
+                                return;
+                            }
+                            addBookPdfFile = file;
+                            // Try to detect page count
+                            const reader = new FileReader();
+                            reader.onload = function(ev) {
+                                try {
+                                    const data = new Uint8Array(ev.target.result);
+                                    pdfjsLib.getDocument({ data: data }).promise.then(function(doc) {
+                                        addBookTotalPages = doc.numPages;
+                                        renderAddBookStep();
+                                        showToast('✅ PDF loaded: ' + doc.numPages + ' pages detected');
+                                    }).catch(function(err) {
+                                        addBookTotalPages = 0;
+                                        renderAddBookStep();
+                                        showToast('⚠️ PDF loaded but page count could not be detected');
+                                    });
+                                } catch (err) {
+                                    addBookTotalPages = 0;
+                                    renderAddBookStep();
+                                }
+                            };
+                            reader.readAsArrayBuffer(file);
+                        }
+                    });
+                }
+                const removePdf = document.getElementById('abRemovePdf');
+                if (removePdf) {
+                    removePdf.addEventListener('click', function() {
+                        addBookPdfFile = null;
+                        addBookTotalPages = 0;
+                        renderAddBookStep();
+                    });
+                }
+
+                // Save & Publish
+                const saveDraft = document.getElementById('abSaveDraft');
+                const publishNow = document.getElementById('abPublishNow');
+                if (saveDraft) {
+                    saveDraft.addEventListener('click', function() {
+                        gatherAddBookData();
+                        if (!addBookPdfFile) { showToast('❌ Please upload a PDF file'); return; }
+                        addBookData.published = false;
+                        saveBookToIndexedDB();
+                        showToast('💾 Draft saved');
+                        navigateAdmin('books');
+                    });
+                }
+                if (publishNow) {
+                    publishNow.addEventListener('click', function() {
+                        gatherAddBookData();
+                        if (!addBookPdfFile) { showToast('❌ Please upload a PDF file'); return; }
+                        addBookData.published = true;
+                        saveBookToIndexedDB();
+                        showToast('📤 Book published!');
+                        navigateAdmin('books');
+                    });
+                }
+            }
+
+            function gatherAddBookData() {
+                const el = (id) => document.getElementById(id);
+                const title = el('abTitle');
+                if (title) addBookData.title = title.value;
+                const author = el('abAuthor');
+                if (author) addBookData.author = author.value;
+                const desc = el('abDescription');
+                if (desc) addBookData.description = desc.value;
+                const type = el('abType');
+                if (type) addBookData.type = type.value;
+                const cat = el('abCategory');
+                if (cat) addBookData.category = cat.value;
+                const tags = el('abTags');
+                if (tags) addBookData.tags = tags.value;
+                const isFree = el('abIsFree');
+                if (isFree) addBookData.isFree = isFree.checked;
+                const price = el('abPrice');
+                if (price) addBookData.price = parseFloat(price.value) || 0;
+                addBookData.coverImage = addBookCoverData;
+                addBookData.totalPages = addBookTotalPages;
+                addBookData.emoji = addBookData.type === 'comic' ? '🎨' : '📘';
+                addBookData.fileSize = addBookPdfFile ? (addBookPdfFile.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+                addBookData.hasPdf = !!addBookPdfFile;
+            }
+
+            async function saveBookToIndexedDB() {
+                const isBook = addBookData.type !== 'comic';
+                const book = {
+                    id: Date.now(),
+                    title: addBookData.title || 'Untitled',
+                    author: addBookData.author || 'Unknown',
+                    type: isBook ? 'book' : 'comic',
+                    emoji: addBookData.emoji || (isBook ? '📘' : '🎨'),
+                    description: addBookData.description || '',
+                    coverImage: addBookData.coverImage || null,
+                    totalPages: addBookTotalPages || 0,
+                    fileSize: addBookData.fileSize || '',
+                    published: addBookData.published || false,
+                    createdAt: Date.now(),
+                    price: addBookData.isFree ? 0 : (addBookData.price || 0),
+                    isFree: addBookData.isFree !== undefined ? addBookData.isFree : true,
+                    categories: addBookData.category ? [addBookData.category] : [],
+                    tags: addBookData.tags ? addBookData.tags.split(',').map(s => s.trim()) : [],
+                    hasPdf: true,
+                };
+
+                const storeName = isBook ? 'books' : 'comics';
+
+                // Save metadata to IndexedDB
+                await putBook(storeName, book);
+
+                // Save PDF blob to IndexedDB
+                if (addBookPdfFile) {
+                    await putPDF(book.id, addBookPdfFile);
+                }
+
+                // Reload data from DB
+                await loadDataFromDB();
+
+                // Reset form
+                addBookData = {};
+                addBookCoverData = null;
+                addBookPdfFile = null;
+                addBookTotalPages = 0;
+
+                renderBooks();
+                renderComics();
+                renderHero();
+                updateCounts();
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN DRAFTS
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderAdminDrafts() {
+                const drafts = [...allBooks, ...allComics].filter(i => !i.published);
+                let html = `<h3>📝 Drafts (${drafts.length})</h3><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Title</th><th>Type</th><th>Pages</th><th style="text-align:right;">Actions</th></tr></thead><tbody>`;
+                if (drafts.length === 0) {
+                    html += `<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-muted);">No drafts found.</td></tr>`;
+                } else {
+                    drafts.forEach(item => {
+                        html += `
+                            <tr>
+                                <td>${item.title}</td>
+                                <td>${item.type === 'book' ? '📖 Book' : '🎨 Comic'}</td>
+                                <td>${item.totalPages || 0}</td>
+                                <td class="actions-cell" style="text-align:right;">
+                                    <button class="publish-draft" data-id="${item.id}" data-type="${item.type}">✅ Publish</button>
+                                    <button class="delete-item danger" data-id="${item.id}" data-type="${item.type}">🗑️</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                html += `</tbody></table></div>`;
+                adminContent.innerHTML = html;
+
+                document.querySelectorAll('.publish-draft').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        const id = parseInt(this.dataset.id);
+                        const type = this.dataset.type;
+                        const data = type === 'book' ? allBooks : allComics;
+                        const item = data.find(i => i.id === id);
+                        if (item) {
+                            item.published = true;
+                            const storeName = type === 'book' ? 'books' : 'comics';
+                            await putBook(storeName, item);
+                            await loadDataFromDB();
+                            renderAdminDrafts();
+                            renderBooks();
+                            renderComics();
+                            renderHero();
+                            updateCounts();
+                            showToast('✅ "' + item.title + '" published');
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.delete-item').forEach(btn => {
+                    btn.addEventListener('click', async function() {
+                        const row = this.closest('tr');
+                        const id = parseInt(row.dataset.id);
+                        const type = row.dataset.type;
+                        if (confirm('Delete this draft?')) {
+                            await deleteBook(type === 'book' ? 'books' : 'comics', id);
+                            await deletePDF(id);
+                            await loadDataFromDB();
+                            renderAdminDrafts();
+                            renderBooks();
+                            renderComics();
+                            renderHero();
+                            updateCounts();
+                            showToast('🗑️ Deleted');
+                        }
+                    });
+                });
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN CATEGORIES
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderAdminCategories() {
+                let html = `
+                    <div class="flex-between"><h3>🏷️ Categories</h3><button class="btn btn-sm" id="addCategoryBtn">+ Add Category</button></div>
+                    <div class="admin-table-wrap" style="margin-top:16px;">
+                        <table class="admin-table"><thead><tr><th>Name</th><th>Books</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
+                `;
+                if (adminCategories.length === 0) {
+                    html += `<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--text-muted);">No categories.</td></tr>`;
+                } else {
+                    adminCategories.forEach(cat => {
+                        const count = allBooks.filter(b => b.categories && b.categories.includes(cat)).length;
+                        html += `
+                            <tr>
+                                <td>${cat}</td>
+                                <td>${count}</td>
+                                <td class="actions-cell" style="text-align:right;">
+                                    <button class="delete-category danger" data-cat="${cat}">🗑️</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+                html += `</tbody></table></div>`;
+                adminContent.innerHTML = html;
+
+                document.getElementById('addCategoryBtn').addEventListener('click', function() {
+                    const name = prompt('Enter category name:');
+                    if (name && name.trim()) {
+                        adminCategories.push(name.trim());
+                        localStorage.setItem('pustakalu_admin_categories', JSON.stringify(adminCategories));
+                        renderAdminCategories();
+                        showToast('✅ Category added');
+                    }
+                });
+                document.querySelectorAll('.delete-category').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const cat = this.dataset.cat;
+                        if (confirm('Delete category "' + cat + '"?')) {
+                            adminCategories = adminCategories.filter(c => c !== cat);
+                            localStorage.setItem('pustakalu_admin_categories', JSON.stringify(adminCategories));
+                            renderAdminCategories();
+                            showToast('🗑️ Category deleted');
+                        }
+                    });
+                });
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  ADMIN ANALYTICS
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function renderAdminAnalytics() {
+                const totalBooks = allBooks.length;
+                const totalComics = allComics.length;
+                const visitors = Math.floor(Math.random() * 1000) + 200;
+                const html = `
+                    <div class="admin-stats-grid">
+                        <div class="stat-card"><div class="stat-number">${totalBooks + totalComics}</div><div class="stat-label">Total Content</div></div>
+                        <div class="stat-card"><div class="stat-number">${allBooks.filter(b=>b.published).length + allComics.filter(c=>c.published).length}</div><div class="stat-label">Published</div></div>
+                        <div class="stat-card"><div class="stat-number">${allBooks.filter(b=>!b.published).length + allComics.filter(c=>!c.published).length}</div><div class="stat-label">Drafts</div></div>
+                        <div class="stat-card"><div class="stat-number">${visitors}</div><div class="stat-label">Visitors</div></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;">
+                        <div class="chart-container"><canvas id="chartAnalytics"></canvas></div>
+                        <div class="stat-card"><h4>📚 Recent Books</h4>
+                            ${[...allBooks, ...allComics].sort((a,b)=>b.createdAt - a.createdAt).slice(0,5).map(item => `<div>• ${item.title} (${item.published ? '✅ Published' : '📝 Draft'})</div>`).join('') || 'No books yet.'}
+                        </div>
+                    </div>
+                `;
+                adminContent.innerHTML = html;
+                setTimeout(() => {
+                    const ctx = document.getElementById('chartAnalytics');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Books', 'Comics'],
+                                datasets: [{ label: 'Total', data: [allBooks.length, allComics.length],
+                                    backgroundColor: ['#d4a853', '#f0d080'] }]
+                            },
+                            options: { responsive: true, plugins: { legend: { display: false } },
+                            scales: { x: { ticks: { color: '#6a6a7a' } }, y: { ticks: { color: '#6a6a7a' } } } }
+                        });
+                    }
+                }, 100);
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  LOAD DATA FROM INDEXEDDB
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            async function loadDataFromDB() {
+                try {
+                    const books = await getAllBooks('books');
+                    const comics = await getAllBooks('comics');
+                    allBooks = books || [];
+                    allComics = comics || [];
+
+                    // Load categories from localStorage
+                    const storedCats = localStorage.getItem('pustakalu_admin_categories');
+                    if (storedCats) {
+                        adminCategories = JSON.parse(storedCats);
+                    }
+
+                    // Check which books have PDFs in IndexedDB
+                    for (const book of allBooks) {
+                        const pdf = await getPDF(book.id);
+                        book.hasPdf = !!pdf && !!pdf.data;
+                    }
+                    for (const comic of allComics) {
+                        const pdf = await getPDF(comic.id);
+                        comic.hasPdf = !!pdf && !!pdf.data;
+                    }
+
+                } catch (err) {
+                    console.error('Error loading data:', err);
+                    allBooks = [];
+                    allComics = [];
+                }
+                saveDataToLocalStorage();
+            }
+
+            function saveDataToLocalStorage() {
+                try {
+                    localStorage.setItem('pustakalu_books_meta', JSON.stringify(allBooks));
+                    localStorage.setItem('pustakalu_comics_meta', JSON.stringify(allComics));
+                } catch (e) {}
+            }
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  TOAST
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+            }
+
+            function updateAdminDateTime() {
+                const now = new Date();
+                adminDateTime.textContent = now.toLocaleString();
+            }
+            setInterval(updateAdminDateTime, 60000);
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  EVENT BINDING
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navigate(this.dataset.page);
+                });
+            });
+            document.querySelectorAll('.hero-btns .btn, .hero-btns .btn-outline, .hero-btns .btn-secondary').forEach(
+            btn => {
+                btn.addEventListener('click', function() {
+                    if (this.dataset.page) navigate(this.dataset.page);
+                });
+            });
+            document.querySelectorAll('footer .links button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    navigate(this.dataset.page);
+                });
+            });
+
+            $('menuToggle').addEventListener('click', function() {
+                const links = $('navLinks');
+                this.classList.toggle('open');
+                links.classList.toggle('open');
+            });
+
+            const logoBtn = $('logoBtn');
+            let dblClickCount = 0;
+            let dblClickTimer = null;
+            logoBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (dblClickCount === 1) return;
+                navigate('home');
+            });
+            logoBtn.addEventListener('dblclick', function(e) {
+                e.preventDefault();
+                dblClickCount = 1;
+                clearTimeout(dblClickTimer);
+                dblClickTimer = setTimeout(() => { dblClickCount = 0; }, 400);
+                if (!isAdminLoggedIn) { showAdminLogin(); } else { openAdmin();
+                    showToast('🔑 Admin panel opened'); }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'a' || e.key === 'A')) {
+                    e.preventDefault();
+                    if (!isAdminLoggedIn) { showAdminLogin(); } else { openAdmin();
+                        showToast('🔑 Admin panel opened'); }
+                }
+            });
+
+            adminLoginBtn.addEventListener('click', adminLoginHandler);
+            adminLoginPassword.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') adminLoginHandler();
+            });
+            adminTogglePw.addEventListener('click', function() {
+                const input = adminLoginPassword;
+                if (input.type === 'password') { input.type = 'text';
+                    this.textContent = '🙈'; } else { input.type = 'password';
+                    this.textContent = '👁️'; }
+            });
+            adminLoginCancelBtn.addEventListener('click', function() { hideAdminLogin(); });
+            adminLogoutBtn.addEventListener('click', adminLogoutHandler);
+
+            hamburgerBtn.addEventListener('click', function() { adminSidebar.classList.toggle('open'); });
+            closeSidebarBtn.addEventListener('click', function() { adminSidebar.classList.remove('open'); });
+
+            themeToggle.addEventListener('click', function() {
+                const overlay = adminOverlay;
+                if (adminTheme === 'dark') {
+                    overlay.classList.add('admin-light');
+                    overlay.classList.remove('admin-dark');
+                    adminTheme = 'light';
+                } else {
+                    overlay.classList.add('admin-dark');
+                    overlay.classList.remove('admin-light');
+                    adminTheme = 'dark';
+                }
+                localStorage.setItem('pustakalu_admin_theme', adminTheme);
+            });
+            const savedTheme = localStorage.getItem('pustakalu_admin_theme') || 'dark';
+            adminTheme = savedTheme;
+            if (adminTheme === 'light') {
+                adminOverlay.classList.add('admin-light');
+                adminOverlay.classList.remove('admin-dark');
+            } else {
+                adminOverlay.classList.add('admin-dark');
+                adminOverlay.classList.remove('admin-light');
+            }
+
+            // PDF Reader controls
+            $('closeReaderBtn').addEventListener('click', closePDFReader);
+            $('shareBtn').addEventListener('click', shareBook);
+            prevPageBtn.addEventListener('click', prevPage);
+            nextPageBtn.addEventListener('click', nextPage);
+            zoomInBtn.addEventListener('click', zoomIn);
+            zoomOutBtn.addEventListener('click', zoomOut);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            pageInput.addEventListener('change', function() {
+                const val = parseInt(this.value);
+                if (!isNaN(val) && val >= 1 && val <= totalPagesCount) { goToPage(val); } else { this.value =
+                        currentPageNum; }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (!readingView.classList.contains('active')) return;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault();
+                    nextPage(); }
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault();
+                    prevPage(); }
+                if (e.key === 'Escape') { closePDFReader(); }
+                if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (readingView.classList.contains('active')) closePDFReader();
+                    if (adminOverlay.classList.contains('active') && !adminLoginOverlay.classList.contains('active'))
+                        closeAdmin();
+                    if (authOverlay.classList.contains('active')) closeAuthModal();
+                    if (adminLoginOverlay.classList.contains('active')) hideAdminLogin();
+                }
+            });
+
+            // Auth events
+            heroAuthBtn.addEventListener('click', function() {
+                if (currentUser) {
+                    const history = getUserHistory();
+                    if (history.length === 0) { showToast('📭 No reading history yet.'); } else {
+                        let msg = '📖 Your Reading History:\n\n';
+                        history.forEach((h, i) => {
+                            const data = h.type === 'book' ? allBooks : allComics;
+                            const item = data.find(d => d.id === h.itemId);
+                            if (item) {
+                                msg += (i + 1) + '. ' + item.title + ' (' + h.type + ') - Page ' + (h
+                                .pageNum || 1) + '\n';
+                            }
+                        });
+                        alert(msg);
+                    }
+                } else { openAuthModal('login'); }
+            });
+            closeAuthBtn.addEventListener('click', closeAuthModal);
+            authOverlay.addEventListener('click', function(e) { if (e.target === this) closeAuthModal(); });
+            authLoginBtn.addEventListener('click', handleLogin);
+            authSendOtpBtn.addEventListener('click', handleSendOtp);
+            otpVerifyBtn.addEventListener('click', handleVerifyOtp);
+            otpBackBtn.addEventListener('click', goBackToLoginFromOtp);
+            otpResendBtn.addEventListener('click', function() {
+                if (pendingOtpEmail) {
+                    sendOTP(pendingOtpEmail);
+                    showToast('📧 New OTP sent to ' + pendingOtpEmail + ' (check console)');
+                    otpError.classList.remove('show');
+                } else { showToast('❌ No email found. Please start over.'); }
+            });
+            authSwitchToRegister.addEventListener('click', switchToRegister);
+            authSwitchToLogin.addEventListener('click', switchToLogin);
+            authRegisterBtn.addEventListener('click', handleRegister);
+            loginPassword.addEventListener('keydown', function(e) { if (e.key === 'Enter') handleLogin(); });
+            registerPassword.addEventListener('keydown', function(e) { if (e.key === 'Enter') handleRegister(); });
+            otpInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') handleVerifyOtp(); });
+
+            window.addEventListener('scroll', function() {
+                const header = $('header');
+                header.classList.toggle('scrolled', window.scrollY > 40);
+            });
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            //  INIT
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            async function init() {
+                // Open IndexedDB
+                try {
+                    await openDB();
+                    console.log('✅ IndexedDB opened');
+
+                    // Load categories from localStorage
+                    const storedCats = localStorage.getItem('pustakalu_admin_categories');
+                    if (storedCats) {
+                        adminCategories = JSON.parse(storedCats);
+                    }
+
+                    await loadDataFromDB();
+                } catch (err) {
+                    console.error('IndexedDB error:', err);
+                    // Fallback: try to load from localStorage
+                    try {
+                        const books = JSON.parse(localStorage.getItem('pustakalu_books_meta') || '[]');
+                        const comics = JSON.parse(localStorage.getItem('pustakalu_comics_meta') || '[]');
+                        allBooks = books;
+                        allComics = comics;
+                    } catch (e) {
+                        allBooks = [];
+                        allComics = [];
+                    }
+                }
+
+                loadUsers();
+                loadCurrentUser();
+                loadAdminState();
+                renderUserBadge();
+
+                const adminLink = $('adminNavLink');
+                if (isAdminLoggedIn) adminLink.style.display = 'inline-block';
+
+                navigate('home');
+                renderHero();
+                updateCounts();
+
+                console.log('📚 Pustakalu – PDF Reader with IndexedDB');
+                console.log('🔑 Admin: Double-click logo OR Ctrl+Shift+A');
+                console.log('🔐 Admin login: admin@admin.com / admin123');
+                console.log('📄 PDFs stored in IndexedDB (shared across tabs)');
+                console.log('📖 All users can read uploaded PDFs');
+            }
+
+            function loadAdminState() {
+                try {
+                    const state = localStorage.getItem('pustakalu_admin');
+                    if (state === 'true') { isAdminLoggedIn = true; }
+                } catch (e) {}
+            }
+
+            // Start the app
+            init();
+
+        })();
+    </script>
+</body>
+</html>
